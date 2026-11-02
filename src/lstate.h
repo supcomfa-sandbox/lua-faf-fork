@@ -13,6 +13,9 @@
 #include "ltm.h"
 #include "lzio.h"
 
+#define SCFA_IN_LSTATE_H
+#include "scfa_gpgapi_impl.h"  /* SCFA dialect port (gpgapi) */
+
 
 
 struct lua_longjmp;  /* defined in ldo.c */
@@ -91,6 +94,7 @@ typedef struct global_State {
   UpVal uvhead;  /* head of double-linked list of all open upvalues */
   struct Table *mt[NUM_TAGS];  /* metatables for basic types */
   TString *tmname[TM_N];  /* array with tag-method names */
+  SCFA_GLOBAL_FIELDS  /* SCFA: global user pointer, GC hook, default metatables */
 } global_State;
 
 
@@ -117,6 +121,7 @@ struct lua_State {
   lu_byte allowhook;
   int basehookcount;
   int hookcount;
+  SCFA_STATE_FIELDS  /* SCFA: per-state user pointer. MUST stay at offset 0x44: the exe reads LuaState* from [L+0x44] inline (lstate.c asserts it) */
   lua_Hook hook;
   TValue l_gt;  /* table of globals */
   TValue env;  /* temporary place for environments */

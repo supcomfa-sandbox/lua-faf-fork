@@ -81,6 +81,9 @@ static void f_luaopen (lua_State *L, void *ud) {
 }
 
 
+/* the exe reads the LuaState wrapper pointer inline from [L+0x44] (e.g. 0x4CEAF5): the SCFA state pointer must live there */
+typedef char scfa_stateud_at_0x44[(offsetof(struct lua_State, scfa_stateud) == 0x44) ? 1 : -1];
+
 static void preinit_state (lua_State *L, global_State *g) {
   G(L) = g;
   L->stack = NULL;
@@ -99,6 +102,7 @@ static void preinit_state (lua_State *L, global_State *g) {
   L->savedpc = NULL;
   L->errfunc = 0;
   setnilvalue(gt(L));
+  SCFA_STATE_INIT(L);  /* SCFA: user pointer (not inherited by new threads) */
 }
 
 
@@ -179,6 +183,7 @@ LUA_API lua_State *lua_newstate (lua_Alloc f, void *ud) {
   g->gcstepmul = LUAI_GCMUL;
   g->gcdept = 0;
   for (i=0; i<NUM_TAGS; i++) g->mt[i] = NULL;
+  SCFA_GLOBAL_INIT(g);  /* SCFA */
   if (luaD_rawrunprotected(L, f_luaopen, NULL) != 0) {
     /* memory allocation error: free partial state */
     close_state(L);
